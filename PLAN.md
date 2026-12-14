@@ -34,16 +34,16 @@ e2e/              Playwright journeys -> screenshots/
 | 2 | Animations: Framer Motion + `tailwindcss-animate` | `tailwind.config.ts`, ui components | visual check + reduced-motion handling |
 | 3 | One policy file, `risk_level` returned and used | `shared/riskPolicy.json`, `src/lib/riskEngine.ts`, `app/engine/risk.py` | `policy_cases.json` run by vitest **and** pytest |
 | 4 | Back end scores merchant / receiver / new payee / FRI tag; device + history derived | `app/models/schemas.py`, `app/engine/risk.py` | pytest |
-| 5 | Mule counter counts confirmed payments only (`/confirm-payment`) | `app/api/payments.py`, `app/engine/velocity.py` | pytest cancel/re-check case |
+| 5 | Mule counter counts confirmed payments only (`/confirm-payment`) | `app/api/payments.py`, `app/engine/ledger.py` | pytest cancel/re-check case |
 | 6 | Real demo ledger (debit, insufficient funds, daily limit), localStorage + SQLite | `src/lib/ledger.ts`, `app/engine/ledger.py` | vitest + pytest |
-| 7 | BiometricModal timers cleared, mode reset; `crypto.randomUUID()` ids | `src/features/pay/VerifyModal.tsx` | vitest |
+| 7 | BiometricModal timers cleared, mode reset; `crypto.randomUUID()` ids | `src/features/pay/VerifyModal.tsx` | code review + Playwright journey B (no dedicated unit test) |
 | 8 | `__pycache__` out of git, `requirements.txt`, README, `.env.example` | root | git ls-files |
 | 9 | Accessible viewport meta | `index.html` | Lighthouse a11y |
 | 10 | Code-split jsPDF, QR scanner, analyst dashboard, routes | `src/app/router.tsx`, `src/lib/pdf.ts` | `npm run build` has no chunk warning |
 
 ## 3. Features → files → acceptance
 1. **Scam Message Scanner**: `features/scanner`, `POST /api/v1/scan-message` (TF-IDF+LR on UCI SMS Spam + rules). Inline highlights, verdict, confidence, chips, advice; falls back to on-device rules.
-2. **Receiver Risk Tag**: `features/pay/ReceiverRiskTag.tsx`, `data/fri_demo.json`, `GET /api/v1/receiver-risk`. Very High → BLOCK.
+2. **Receiver Risk Tag**: `features/pay/ReceiverRiskTag.tsx`, `data/fri_demo.json` (hashed lookup on device and inside `/check-payment`). Very High → BLOCK.
 3. **Pause & Think**: `features/pay/PauseAndThink.tsx`. New payee > ₹5,000, or any VERIFY → 10 s countdown + "on a call?" question; Yes → block + advice.
 4. **QR Scan & Pay**: `features/qr` (lazy html5-qrcode), `lib/upi.ts` parser, image-upload fallback, "you are SENDING" warning.
 5. **Loan / Investment App Checker**: `features/loan`, `data/rbi_lenders_demo.json`.
@@ -58,7 +58,7 @@ e2e/              Playwright journeys -> screenshots/
 Demo seeds: `canteen@sbi` (verified merchant), `9876500021@upi` "KYC Support Desk" (FRI Very High, 37 reports), the sample scam SMS, sample QR strings, sample loan apps, the seeded mule ring in the analyst view.
 
 ## 4. Tests
-- vitest: risk engine, shared policy cases, thresholds, scanner rules, ledger and limits, UPI parser, VerifyModal timers.
-- pytest: every endpoint, mule-ring incl. cancel/re-check, scanner, shared policy cases, ledger, guardian, audit HMAC.
+- vitest: risk engine, shared policy cases, thresholds, scanner rules, ledger and limits, UPI parser, loan checker.
+- pytest: every endpoint, mule-ring incl. cancel/re-check, scanner, shared policy cases, ledger, guardian, audit HMAC + tampering, concurrency, rate limit, CORS.
 - Playwright: the three judge journeys at 390×844 and 1440×900, with screenshots to `screenshots/`.
 - Lighthouse on `/app`.
