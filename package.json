@@ -19,7 +19,8 @@
     "test:api": "node scripts/run-pytest.mjs",
     "test:e2e": "playwright test",
     "verify:css": "node scripts/verify-css.mjs",
-    "train:model": "node scripts/run-train.mjs"
+    "train:model": "node scripts/run-train.mjs",
+    "lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.1.0",
@@ -58,6 +59,7 @@
     "eslint-plugin-react-refresh": "0.4.16",
     "globals": "15.14.0",
     "jsdom": "25.0.1",
+    "lighthouse": "12.3.0",
     "postcss": "8.4.49",
     "prettier": "3.4.2",
     "tailwindcss": "3.4.17",
