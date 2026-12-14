@@ -2,74 +2,194 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Design tokens. Channels only ("r g b"), so Tailwind can add alpha:
+ * bg-panel/60 → rgb(var(--panel) / 0.6)
+ */
 :root {
-  --background: oklch(16% 0.028 240);
-  --foreground: oklch(98% 0.005 240);
-  
-  --card: oklch(21% 0.03 240);
-  --card-foreground: oklch(98% 0.005 240);
-  
-  --popover: oklch(20% 0.03 240);
-  --popover-foreground: oklch(98% 0.005 240);
-  
-  --primary: oklch(75% 0.15 168);
-  --primary-foreground: oklch(14% 0.04 168);
-  
-  --secondary: oklch(25% 0.03 240);
-  --secondary-foreground: oklch(95% 0.01 240);
-  
-  --muted: oklch(24% 0.025 240);
-  --muted-foreground: oklch(70% 0.02 240);
-  
-  --accent: oklch(28% 0.04 240);
-  --accent-foreground: oklch(98% 0.005 240);
-  
-  --destructive: oklch(62% 0.21 22);
-  --destructive-foreground: oklch(98% 0.005 240);
-
-  --success: oklch(76% 0.16 158);
-  --success-foreground: oklch(14% 0.04 158);
-
-  --warning: oklch(79% 0.15 78);
-  --warning-foreground: oklch(14% 0.04 78);
-
-  --border: oklch(28% 0.025 240);
-  --input: oklch(28% 0.025 240);
-  --ring: oklch(75% 0.15 168);
-
-  --gradient-brand: linear-gradient(135deg, oklch(75% 0.15 168), oklch(62% 0.13 210));
-  --gradient-surface: linear-gradient(160deg, oklch(24% 0.035 240), oklch(19% 0.03 245));
-  --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.4), 0 0 1px 1px rgba(255, 255, 255, 0.05);
+  --bg: 5 6 15; /* #05060f deep space */
+  --panel: 12 16 36; /* #0c1024 */
+  --panel-2: 16 22 58; /* #10163a */
+  --line: 28 35 80; /* #1c2350 */
+  --fg: 232 236 255; /* #e8ecff */
+  --muted: 150 158 208; /* #969ed0 (AA on panels) */
+  --brand: 0 229 255; /* #00e5ff neon cyan */
+  --danger: 255 46 136; /* #ff2e88 neon pink */
+  --caution: 255 197 61; /* #ffc53d amber */
+  --safe: 57 255 136; /* #39ff88 green */
+  --insight: 162 89 255; /* #a259ff violet */
+  --ink: 5 6 15;
+  color-scheme: dark;
 }
 
-.brand-gradient {
-  background-image: var(--gradient-brand);
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-bg font-sans text-fg antialiased;
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--brand));
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgb(var(--brand) / 0.25);
+    border-radius: 10px;
+  }
+  ::selection {
+    background: rgb(var(--brand) / 0.3);
+  }
+  input,
+  textarea,
+  select {
+    @apply text-fg;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: rgb(var(--muted) / 0.75);
+  }
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+  }
 }
 
-.card-surface {
-  background-image: var(--gradient-surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-card);
-  border-radius: 1rem;
+@layer components {
+  .lbl {
+    @apply text-[11px] font-medium uppercase tracking-[0.14em] text-muted;
+  }
+  .neon-brand {
+    color: rgb(var(--brand));
+    text-shadow: 0 0 10px rgb(var(--brand) / 0.7);
+  }
+  .neon-danger {
+    color: rgb(var(--danger));
+    text-shadow: 0 0 12px rgb(var(--danger) / 0.75);
+  }
+  .neon-caution {
+    color: rgb(var(--caution));
+    text-shadow: 0 0 10px rgb(var(--caution) / 0.65);
+  }
+  .neon-safe {
+    color: rgb(var(--safe));
+    text-shadow: 0 0 10px rgb(var(--safe) / 0.6);
+  }
+  .neon-insight {
+    color: rgb(var(--insight));
+    text-shadow: 0 0 10px rgb(var(--insight) / 0.6);
+  }
+  .field {
+    @apply w-full rounded-2xl border border-line bg-panel2/70 px-4 py-3 text-[15px] text-fg outline-none transition-[border-color,box-shadow] duration-150;
+  }
+  .field:focus {
+    @apply border-brand/70;
+    box-shadow:
+      0 0 0 3px rgb(var(--brand) / 0.18),
+      0 0 18px rgb(var(--brand) / 0.15);
+  }
+  .field[aria-invalid='true'] {
+    @apply border-danger/70;
+  }
+  .surface {
+    background: linear-gradient(160deg, rgb(16 22 58 / 0.92), rgb(10 14 37 / 0.92));
+    @apply rounded-3xl border border-line;
+  }
 }
 
-@keyframes pulse-slow {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.85; transform: scale(1.02); }
+/* Animated neon grid background: transform-only, so it is composited on the GPU. */
+.space-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(60% 45% at 50% 0%, rgb(20 26 69 / 0.9), transparent 70%),
+    radial-gradient(40% 35% at 85% 85%, rgb(162 89 255 / 0.12), transparent 70%),
+    radial-gradient(35% 30% at 10% 70%, rgb(0 229 255 / 0.08), transparent 70%), rgb(var(--bg));
+}
+.space-bg::before {
+  content: '';
+  position: absolute;
+  inset: -40px 0 0 0;
+  background-image: linear-gradient(rgb(var(--line) / 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--line) / 0.35) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(70% 60% at 50% 40%, black, transparent 80%);
+  -webkit-mask-image: radial-gradient(70% 60% at 50% 40%, black, transparent 80%);
+  animation: grid-drift 6s linear infinite;
+  will-change: transform;
+}
+@keyframes grid-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 40px, 0);
+  }
 }
 
-.animate-pulse-slow {
-  animation: pulse-slow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+.shimmer {
+  position: relative;
+  overflow: hidden;
+  background: rgb(var(--panel-2) / 0.8);
+}
+.shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(var(--brand) / 0.08), transparent);
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
 }
 
-/* Custom scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: var(--background);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--muted);
+mark.flag-high {
+  background: rgb(var(--danger) / 0.18);
+  color: #ff8fc0;
+  border-bottom: 2px solid rgb(var(--danger));
   border-radius: 3px;
+  padding: 0 2px;
+}
+mark.flag-medium {
+  background: rgb(var(--caution) / 0.15);
+  color: #ffd673;
+  border-bottom: 2px solid rgb(var(--caution));
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.thin-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: rgb(var(--line));
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
