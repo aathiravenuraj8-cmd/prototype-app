@@ -1,0 +1,92 @@
+{
+  "version": "2.0.0",
+  "description": "Red-flag rules for the Scam Message Scanner. Patterns use the subset of regex syntax shared by JavaScript and Python and are always matched case-insensitively.",
+  "points": { "high": 35, "medium": 15 },
+  "verdict": { "suspicious_min": 25, "scam_min": 60 },
+  "model_blend": { "model_weight": 0.7, "rule_weight": 0.3 },
+  "rules": [
+    {
+      "id": "fake_kyc",
+      "label": "Fake KYC",
+      "severity": "high",
+      "pattern": "\\b(kyc|pan card|pan|aadhaa?r)\\b.{0,40}\\b(expir\\w*|update\\w*|verif\\w*|suspend\\w*|block\\w*|pending|link\\w*)\\b"
+    },
+    {
+      "id": "account_blocked",
+      "label": "Threat of block",
+      "severity": "high",
+      "pattern": "\\b(account|a/c|acct|card|sim|wallet|upi)\\b.{0,30}\\b(will be |is |has been |get )?(block\\w*|suspend\\w*|deactivat\\w*|frozen|freez\\w*|closed)\\b"
+    },
+    {
+      "id": "otp_request",
+      "label": "Asks for OTP / PIN",
+      "severity": "high",
+      "pattern": "\\b(share|send|tell|provide|forward|give)\\b.{0,25}\\b(otp|upi pin|pin|cvv|password|code)\\b|\\botp\\b.{0,20}\\b(share|send|forward)\\b"
+    },
+    {
+      "id": "urgency",
+      "label": "Urgency pressure",
+      "severity": "medium",
+      "pattern": "\\b(urgent\\w*|immediately|right now|today only|last chance|expires? today|act now|asap)\\b|\\bwithin \\d+ ?(hours?|hrs?|mins?|minutes)\\b|\\bin \\d+ ?(hrs?|hours|mins?|minutes)\\b"
+    },
+    {
+      "id": "lottery",
+      "label": "Lottery / prize bait",
+      "severity": "high",
+      "pattern": "\\b(lottery|lucky draw|jackpot|you (have )?won|winner|prize money|cash ?prize|kbc)\\b"
+    },
+    {
+      "id": "loan_offer",
+      "label": "Instant loan bait",
+      "severity": "medium",
+      "pattern": "\\b(instant|pre-?approved|guaranteed)\\b.{0,20}\\bloan\\b|\\bloan\\b.{0,30}\\b(no documents?|without cibil|no cibil|approved)\\b"
+    },
+    {
+      "id": "investment_double",
+      "label": "Double-your-money",
+      "severity": "high",
+      "pattern": "\\b(double|triple|2x|3x)\\b.{0,20}\\b(money|investment|returns?)\\b|\\bguaranteed (returns?|profit)\\b"
+    },
+    {
+      "id": "short_link",
+      "label": "Shortened link",
+      "severity": "medium",
+      "pattern": "\\b(bit\\.ly|tinyurl\\.com|t\\.co|goo\\.gl|cutt\\.ly|rb\\.gy|is\\.gd|shorturl\\.at)/\\S+"
+    },
+    {
+      "id": "lookalike_domain",
+      "label": "Look-alike domain",
+      "severity": "high",
+      "pattern": "\\b[a-z0-9-]*(sbi|hdfc|icici|axis|paytm|phonepe|gpay|kotak|rbi|npci|upi|kyc|bank)[a-z0-9-]*\\.(top|xyz|click|link|info|online|site|live|buzz|cam|rest|work)\\b|\\b[a-z0-9-]+\\.(top|xyz|click|buzz|cam|rest)\\b"
+    },
+    {
+      "id": "remote_app",
+      "label": "Screen-share app request",
+      "severity": "high",
+      "pattern": "\\b(anydesk|teamviewer|quicksupport|rustdesk|airdroid)\\b"
+    },
+    {
+      "id": "refund_cashback",
+      "label": "Refund / cashback bait",
+      "severity": "medium",
+      "pattern": "\\b(refund|cashback|reward points?)\\b.{0,30}\\b(claim|credited|redeem|click|pending)\\b"
+    },
+    {
+      "id": "impersonation",
+      "label": "Police / customs threat",
+      "severity": "high",
+      "pattern": "\\b(police|cbi|customs|income tax|courier|fedex|trai|cyber cell|narcotics)\\b.{0,40}\\b(case|parcel|arrest\\w*|fine|penalty|warrant|seized|digital arrest)\\b"
+    },
+    {
+      "id": "pin_to_receive",
+      "label": "PIN to 'receive' money",
+      "severity": "high",
+      "pattern": "\\b(scan|enter (your )?(upi )?pin)\\b.{0,30}\\b(receive|get|credit\\w*)\\b"
+    }
+  ],
+  "advice": {
+    "SCAM": "Do not click, reply or pay. Banks never ask for KYC, OTP or PIN through a link or call. Report the number on sancharsaathi.gov.in (Chakshu) and call 1930 if you lost money.",
+    "SUSPICIOUS": "Be careful. Verify through the official app or the number on your card before you act. Never share OTP or UPI PIN.",
+    "SAFE": "No common scam patterns found. Still, never share OTP or UPI PIN with anyone."
+  }
+}

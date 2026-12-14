@@ -1,0 +1,16 @@
+{
+  "label": "Demo directory: trusted contacts and verified merchants (simulated)",
+  "trusted_contacts": [
+    { "name": "Amma", "upi": "amma@oksbi" },
+    { "name": "Priya Sharma", "upi": "priya@okicici" },
+    { "name": "Arjun (room-mate)", "upi": "arjun@okhdfc" },
+    { "name": "Hostel Rent", "upi": "rent.owner@okaxis" }
+  ],
+  "verified_merchants": [
+    { "name": "Campus Canteen", "upi": "canteen@sbi", "domain": "campuscanteen.in" },
+    { "name": "Metro Recharge", "upi": "metro@paytm", "domain": "metrorecharge.in" },
+    { "name": "BookMart", "upi": "bookmart@ybl", "domain": "bookmart.in" },
+    { "name": "TNEB Electricity", "upi": "tneb@sbi", "domain": "tnebnet.org" },
+    { "name": "IRCTC", "upi": "irctc@hdfcbank", "domain": "irctc.co.in" }
+  ]
+}

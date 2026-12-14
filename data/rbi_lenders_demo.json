@@ -1,0 +1,56 @@
+{
+  "label": "Demo list modelled on RBI-registered NBFC / bank lending apps. Simulated: always confirm on rbi.org.in and sachet.rbi.org.in.",
+  "registered": [
+    { "app": "SBI YONO", "entity": "State Bank of India", "type": "Bank" },
+    { "app": "HDFC Bank", "entity": "HDFC Bank Ltd", "type": "Bank" },
+    { "app": "Bajaj Finserv", "entity": "Bajaj Finance Ltd", "type": "NBFC" },
+    { "app": "KreditBee", "entity": "Krazybee Services Pvt Ltd", "type": "NBFC" },
+    { "app": "MoneyView", "entity": "Whizdm Finance Pvt Ltd", "type": "NBFC" },
+    { "app": "Navi", "entity": "Navi Finserv Ltd", "type": "NBFC" },
+    { "app": "PaySense", "entity": "PaySense Services (LDS of NBFC partners)", "type": "LSP" },
+    { "app": "Tata Capital", "entity": "Tata Capital Ltd", "type": "NBFC" }
+  ],
+  "flagged": [
+    { "app": "CashNow 5 Minute Loan", "reason": "Reported for harassment and contact-list misuse" },
+    { "app": "Rupee Fast Kash", "reason": "Not registered; upfront processing fee scam" },
+    { "app": "Crypto 2X Club", "reason": "Promises to double money in 30 days" },
+    { "app": "Golden Pocket Loan", "reason": "Asks for contacts and gallery access" }
+  ],
+  "red_flags": [
+    {
+      "id": "double_money",
+      "label": "Promises to double your money",
+      "pattern": "\\b(double|2x|triple|3x)\\b.{0,25}\\b(money|investment|returns?|days?)\\b"
+    },
+    {
+      "id": "guaranteed_returns",
+      "label": "Guaranteed or fixed high returns",
+      "pattern": "\\bguarantee(d)?\\b.{0,20}\\b(returns?|profit|income)\\b|\\b\\d{2,3}\\s?% (monthly|per month|weekly)"
+    },
+    {
+      "id": "upfront_fee",
+      "label": "Upfront fee before the loan",
+      "pattern": "\\b(processing|registration|advance|upfront|insurance|gst)\\s+(fee|charges?|amount)\\b|\\bpay\\s+(rs\\.?|₹)?\\s?\\d+.{0,20}\\b(to get|before|unlock)"
+    },
+    {
+      "id": "contact_access",
+      "label": "Wants your contacts / gallery",
+      "pattern": "\\b(contacts?|contact list|gallery|photos|sms) (access|permission)\\b|\\ballow\\b.{0,20}\\b(contacts?|gallery)\\b"
+    },
+    {
+      "id": "no_documents",
+      "label": "'No documents / no CIBIL check' bait",
+      "pattern": "\\b(no|without)\\s+(documents?|cibil|credit check|kyc)\\b"
+    },
+    {
+      "id": "instant_approval",
+      "label": "Instant approval in minutes",
+      "pattern": "\\b(instant|in \\d+ ?min(utes)?|5 minute|2 minute)\\b.{0,20}\\b(loan|approval|cash|disburs\\w*)\\b"
+    },
+    {
+      "id": "telegram_whatsapp",
+      "label": "Runs through Telegram / WhatsApp groups",
+      "pattern": "\\b(telegram|whatsapp)\\b.{0,20}\\b(group|channel|tips|join)\\b"
+    }
+  ]
+}

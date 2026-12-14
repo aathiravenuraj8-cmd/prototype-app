@@ -1,0 +1,191 @@
+{
+  "description": "Test vectors run by BOTH vitest (src/lib/riskEngine.test.ts) and pytest (tests/test_shared_policy.py). If either engine drifts from shared/riskPolicy.json, both suites fail.",
+  "risk_cases": [
+    {
+      "name": "journey A: ₹120 to verified canteen",
+      "input": { "receiver_id": "canteen@sbi", "amount": 120, "hour": 13 },
+      "context": { "receiver_kind": "verified_merchant", "is_new_payee": false },
+      "expect": { "score": 0, "level": "LOW", "decision": "ALLOW", "reasons": ["verified_merchant"] }
+    },
+    {
+      "name": "journey B: ₹4,999 to a new payee",
+      "input": { "receiver_id": "rahul.k@okaxis", "amount": 4999, "hour": 13 },
+      "context": { "receiver_kind": "unknown", "is_new_payee": true },
+      "expect": {
+        "score": 45,
+        "level": "MEDIUM",
+        "decision": "VERIFY",
+        "reasons": ["new_payee", "amount_elevated", "amount_just_below"]
+      }
+    },
+    {
+      "name": "journey C: ₹15,000 to Very-High FRI number",
+      "input": { "receiver_id": "9876500021@upi", "amount": 15000, "hour": 13 },
+      "context": { "receiver_kind": "unknown", "is_new_payee": true, "fri_level": "VERY_HIGH" },
+      "expect": {
+        "score": 100,
+        "level": "HIGH",
+        "decision": "BLOCK",
+        "reasons": ["fri_VERY_HIGH", "new_payee", "amount_high"]
+      }
+    },
+    {
+      "name": "trusted contact, small amount",
+      "input": { "receiver_id": "amma@oksbi", "amount": 500, "hour": 10 },
+      "context": { "receiver_kind": "trusted_contact", "is_new_payee": false },
+      "expect": { "score": 0, "level": "LOW", "decision": "ALLOW", "reasons": ["trusted_contact"] }
+    },
+    {
+      "name": "elevated amount at night stays ALLOW (30)",
+      "input": { "receiver_id": "new@okaxis", "amount": 2000, "hour": 1 },
+      "context": { "receiver_kind": "unknown", "is_new_payee": false, "known_device": true },
+      "expect": {
+        "score": 30,
+        "level": "LOW",
+        "decision": "ALLOW",
+        "reasons": ["amount_elevated", "night_time"]
+      }
+    },
+    {
+      "name": "boundary: score 40 → VERIFY",
+      "input": { "receiver_id": "shop@okaxis", "amount": 300, "hour": 12 },
+      "context": { "receiver_kind": "unknown", "is_new_payee": true, "known_device": false },
+      "expect": {
+        "score": 40,
+        "level": "MEDIUM",
+        "decision": "VERIFY",
+        "reasons": ["new_payee", "unknown_device"]
+      }
+    },
+    {
+      "name": "boundary: score 70 → BLOCK",
+      "input": { "receiver_id": "x@okaxis", "amount": 300, "hour": 12, "merchant": "fast-crypto-deals.xyz" },
+      "context": {
+        "receiver_kind": "unknown",
+        "is_new_payee": true,
+        "known_device": true,
+        "mule_transfers": 0,
+        "vpn": true
+      },
+      "expect": {
+        "score": 75,
+        "level": "HIGH",
+        "decision": "BLOCK",
+        "reasons": ["new_payee", "merchant_suspicious", "vpn"]
+      }
+    },
+    {
+      "name": "mule ring: 3 confirmed transfers in 10 min",
+      "input": { "receiver_id": "hub@okaxis", "amount": 999, "hour": 15 },
+      "context": { "receiver_kind": "unknown", "is_new_payee": false, "mule_transfers": 3 },
+      "expect": { "score": 45, "level": "MEDIUM", "decision": "VERIFY", "reasons": ["mule_ring"] }
+    },
+    {
+      "name": "mule ring not triggered by 2 transfers",
+      "input": { "receiver_id": "hub@okaxis", "amount": 999, "hour": 15 },
+      "context": { "receiver_kind": "unknown", "is_new_payee": false, "mule_transfers": 2 },
+      "expect": { "score": 5, "level": "LOW", "decision": "ALLOW", "reasons": ["baseline_ok"] }
+    },
+    {
+      "name": "control: per-transaction limit forces BLOCK",
+      "input": { "receiver_id": "amma@oksbi", "amount": 30000, "hour": 12 },
+      "context": { "receiver_kind": "trusted_contact", "is_new_payee": false },
+      "expect": {
+        "score": 70,
+        "level": "HIGH",
+        "decision": "BLOCK",
+        "reasons": ["control_per_txn_limit", "trusted_contact", "amount_high"]
+      }
+    },
+    {
+      "name": "control: daily limit counts what was already spent today",
+      "input": { "receiver_id": "amma@oksbi", "amount": 6000, "hour": 12 },
+      "context": { "receiver_kind": "trusted_contact", "is_new_payee": false, "spent_today": 45000 },
+      "expect": {
+        "score": 70,
+        "level": "HIGH",
+        "decision": "BLOCK",
+        "reasons": ["control_daily_limit", "trusted_contact", "amount_elevated"]
+      }
+    },
+    {
+      "name": "control: QR payments disabled",
+      "input": { "receiver_id": "canteen@sbi", "amount": 50, "hour": 12, "source": "qr" },
+      "context": {
+        "receiver_kind": "verified_merchant",
+        "is_new_payee": false,
+        "controls": { "allow_qr": false }
+      },
+      "expect": {
+        "score": 70,
+        "level": "HIGH",
+        "decision": "BLOCK",
+        "reasons": ["control_qr_disabled", "verified_merchant"]
+      }
+    },
+    {
+      "name": "amount far above user's average",
+      "input": { "receiver_id": "priya@okicici", "amount": 1500, "hour": 12 },
+      "context": {
+        "receiver_kind": "trusted_contact",
+        "is_new_payee": false,
+        "history_amounts": [100, 150, 200]
+      },
+      "expect": {
+        "score": 5,
+        "level": "LOW",
+        "decision": "ALLOW",
+        "reasons": ["amount_vs_average", "trusted_contact"]
+      }
+    },
+    {
+      "name": "emulator + vpn + burst",
+      "input": { "receiver_id": "pal@okaxis", "amount": 800, "hour": 12 },
+      "context": {
+        "receiver_kind": "unknown",
+        "is_new_payee": false,
+        "emulator": true,
+        "vpn": true,
+        "recent_payments": 3
+      },
+      "expect": {
+        "score": 60,
+        "level": "MEDIUM",
+        "decision": "VERIFY",
+        "reasons": ["emulator", "vpn", "rapid_burst"]
+      }
+    }
+  ],
+  "scan_cases": [
+    {
+      "name": "fake KYC SMS",
+      "text": "Dear customer, your SBI KYC expires today. Update immediately at sbi-kyc-update.top or your account will be blocked in 2 hrs.",
+      "expect_rules": ["fake_kyc", "account_blocked", "urgency", "lookalike_domain"],
+      "expect_verdict": "SCAM"
+    },
+    {
+      "name": "OTP request",
+      "text": "Hi this is from bank, please share the OTP you just received to stop the debit.",
+      "expect_rules": ["otp_request"],
+      "expect_verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "normal message",
+      "text": "Hey, are we still meeting at the canteen at 1? I'll pay for lunch today.",
+      "expect_rules": [],
+      "expect_verdict": "SAFE"
+    },
+    {
+      "name": "lottery + short link",
+      "text": "Congratulations! You have won a KBC lucky draw of Rs 25 lakh. Claim now: bit.ly/kbc-claim-25",
+      "expect_rules": ["lottery", "short_link"],
+      "expect_verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "digital arrest",
+      "text": "This is Mumbai Police cyber cell. A parcel in your name was seized by customs, case filed. Install AnyDesk now.",
+      "expect_rules": ["impersonation", "remote_app"],
+      "expect_verdict": "SCAM"
+    }
+  ]
+}

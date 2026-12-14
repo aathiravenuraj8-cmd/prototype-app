@@ -1,0 +1,48 @@
+{
+  "label": "Simulated FRI feed (demo data, not a real fraud-risk list)",
+  "updated": "2026-12-01",
+  "entries": [
+    {
+      "id": "9876500021@upi",
+      "phone": "9876500021",
+      "name": "KYC Support Desk",
+      "level": "VERY_HIGH",
+      "reports": 37
+    },
+    {
+      "id": "refund.desk@axl",
+      "phone": "9000011122",
+      "name": "Refund Desk",
+      "level": "VERY_HIGH",
+      "reports": 22
+    },
+    {
+      "id": "loanfast@ybl",
+      "phone": "9123400088",
+      "name": "LoanFast Instant",
+      "level": "HIGH",
+      "reports": 12
+    },
+    {
+      "id": "crypto2x@paytm",
+      "phone": "9988776655",
+      "name": "Crypto 2X Club",
+      "level": "HIGH",
+      "reports": 9
+    },
+    {
+      "id": "lucky.draw@okaxis",
+      "phone": "9555512345",
+      "name": "Lucky Draw Office",
+      "level": "MEDIUM",
+      "reports": 4
+    },
+    {
+      "id": "parcel.customs@ibl",
+      "phone": "9444409876",
+      "name": "Customs Parcel Cell",
+      "level": "MEDIUM",
+      "reports": 3
+    }
+  ]
+}

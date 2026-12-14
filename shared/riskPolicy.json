@@ -1,0 +1,117 @@
+{
+  "version": "2.0.0",
+  "description": "Single source of truth for FinShield risk scoring. Read by src/lib/riskEngine.ts and app/engine/risk.py. Change a number here and both engines change.",
+  "base_score": 5,
+  "levels": [
+    { "level": "LOW", "min": 0, "max": 39, "decision": "ALLOW" },
+    { "level": "MEDIUM", "min": 40, "max": 69, "decision": "VERIFY" },
+    { "level": "HIGH", "min": 70, "max": 100, "decision": "BLOCK" }
+  ],
+  "amount": {
+    "tiers": [
+      { "id": "amount_very_high", "min": 50000, "points": 35 },
+      { "id": "amount_high", "min": 10000, "points": 20 },
+      { "id": "amount_elevated", "min": 2000, "points": 10 }
+    ],
+    "just_below_limits": [5000, 10000, 25000, 50000],
+    "just_below_band": 0.02,
+    "just_below_points": 10,
+    "average_multiple": 5,
+    "average_min_history": 3,
+    "average_points": 15
+  },
+  "receiver": {
+    "trusted_contact": -15,
+    "verified_merchant": -10,
+    "new_payee": 20
+  },
+  "fri": {
+    "MEDIUM": 15,
+    "HIGH": 35,
+    "VERY_HIGH": 60,
+    "very_high_forces_block": true,
+    "very_high_min_score": 85
+  },
+  "merchant": {
+    "verified": -10,
+    "suspicious": 35,
+    "unrated": 10,
+    "suspicious_tlds": [".xyz", ".top", ".click", ".loan", ".buzz", ".work", ".rest", ".cam"],
+    "suspicious_keywords": [
+      "crypto",
+      "deal",
+      "kyc",
+      "refund",
+      "lottery",
+      "prize",
+      "reward",
+      "bonus",
+      "double"
+    ]
+  },
+  "time": {
+    "night_hours": [0, 1, 2, 3, 4],
+    "night_points": 15
+  },
+  "device": {
+    "unknown_device": 15,
+    "vpn": 15,
+    "emulator": 30
+  },
+  "velocity": {
+    "mule_window_seconds": 600,
+    "mule_min_transfers": 3,
+    "mule_points": 40,
+    "burst_window_seconds": 300,
+    "burst_min_payments": 3,
+    "burst_points": 10
+  },
+  "controls": {
+    "forced_min_score": 70,
+    "defaults": {
+      "daily_limit": 50000,
+      "per_txn_limit": 25000,
+      "allow_qr": true,
+      "allow_new_payees": true,
+      "allow_night": true
+    }
+  },
+  "ledger": {
+    "opening_balance": 24500
+  },
+  "pause_and_think": {
+    "new_payee_amount": 5000,
+    "seconds": 10
+  },
+  "guardian": {
+    "default_threshold": 5000
+  },
+  "reasons": {
+    "trusted_contact": "Receiver is in your trusted contacts",
+    "verified_merchant": "Receiver is a verified merchant",
+    "new_payee": "First payment to a new receiver",
+    "fri_MEDIUM": "Receiver flagged Medium risk in the fraud-risk list",
+    "fri_HIGH": "Receiver flagged High risk in the fraud-risk list",
+    "fri_VERY_HIGH": "Receiver flagged Very High in the fraud-risk list",
+    "amount_very_high": "Very high amount (₹50,000+)",
+    "amount_high": "High amount (₹10,000+)",
+    "amount_elevated": "Elevated amount (₹2,000+)",
+    "amount_just_below": "Amount sits just under a common limit",
+    "amount_vs_average": "Amount is far above your usual payments",
+    "merchant_verified": "Website / merchant is verified",
+    "merchant_suspicious": "Website / merchant looks suspicious",
+    "merchant_unrated": "Website / merchant is not rated yet",
+    "night_time": "Late-night payment (12 AM to 5 AM)",
+    "unknown_device": "Payment from a device we have not seen before",
+    "vpn": "VPN or proxy route detected",
+    "emulator": "Emulator environment detected",
+    "mule_ring": "Several transfers to this receiver in 10 min (mule-ring pattern)",
+    "rapid_burst": "Many payments from you in the last 5 minutes",
+    "control_per_txn_limit": "Over your per-payment limit",
+    "control_daily_limit": "Over your daily limit",
+    "control_qr_disabled": "QR payments are turned off in your controls",
+    "control_new_payee_disabled": "Payments to new receivers are turned off in your controls",
+    "control_night_disabled": "Night-time payments are turned off in your controls",
+    "baseline_ok": "Matches your normal payment behaviour"
+  }
+}
