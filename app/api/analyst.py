@@ -7,10 +7,10 @@ from collections.abc import AsyncIterator
 
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
-from sqlmodel import Session, func, select
+from sqlmodel import func, select
 
 from app.core import audit, events
-from app.core.db import engine
+from app.core.db import locked_session
 from app.engine.directory import fri_feed
 from app.models.tables import Check, Transfer
 
@@ -114,7 +114,7 @@ async def stream(
     interval: float = Query(default=1.6, ge=0.05, le=10),
 ) -> StreamingResponse:
     """SSE. EventSource cannot send headers, so the JWT comes as a query parameter."""
-    with Session(engine) as session:
+    with locked_session() as session:
         user = user_from_token(token, session)
         if user.role != "analyst":
             raise HTTPException(403, "forbidden_role")

@@ -58,6 +58,7 @@ export function RiskResultView({
       transition={{ duration: 0.5, delay: 0.9 }}
       data-testid="risk-result"
       data-decision={result.decision}
+      data-score={result.score}
     >
       {isBlock && !reduce && (
         <m.div

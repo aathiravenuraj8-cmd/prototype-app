@@ -323,6 +323,23 @@ def test_audit_log_is_hmac_chained_and_detects_tampering(client, login):
         assert audit.verify_chain(db)[0] is True
 
 
+def test_concurrent_requests_keep_the_audit_chain_intact(client, login):
+    from concurrent.futures import ThreadPoolExecutor
+
+    sessions = [login() for _ in range(4)]
+
+    def run(i):
+        s = sessions[i % 4]
+        c = _check(client, s, "canteen@sbi", 10 + i)
+        return _confirm(client, s, c["check_id"]).status_code
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        codes = list(pool.map(run, range(16)))
+    assert codes == [200] * 16
+    with Session(engine) as db:
+        assert audit.verify_chain(db)[0] is True
+
+
 # ---------- validation ----------
 
 

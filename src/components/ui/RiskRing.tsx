@@ -26,6 +26,8 @@ export function RiskRing({ score, level, decision, size = 172, label }: Props) {
   const mv = useMotionValue(reduce ? score : 0);
   const rounded = useTransform(mv, (v) => Math.round(v));
   const progress = useTransform(mv, (v) => Math.max(0.005, v / 100));
+  // A zero score shows no arc at all (the round cap would otherwise leave a dot).
+  const arcOpacity = useTransform(mv, (v) => (v < 0.5 ? 0 : 1));
   const glow = level === 'HIGH' ? 0.55 : level === 'MEDIUM' ? 0.4 : 0.28;
 
   useEffect(() => {
@@ -63,7 +65,7 @@ export function RiskRing({ score, level, decision, size = 172, label }: Props) {
             stroke={color}
             strokeWidth="14"
             strokeLinecap="round"
-            style={{ pathLength: progress }}
+            style={{ pathLength: progress, opacity: arcOpacity }}
           />
         </svg>
         <div className="absolute inset-0 grid place-items-center text-center" aria-hidden>
