@@ -97,6 +97,12 @@ export default function PayPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params, location.state]);
 
+  // Each new view (form → result → outcome) starts at the top of the scroll area.
+  const view = outcome ? 'outcome' : check ? 'result' : 'form';
+  useEffect(() => {
+    document.getElementById('main')?.scrollTo({ top: 0 });
+  }, [view]);
+
   const reset = (next: PayForm = EMPTY) => {
     setForm(next);
     setErrors({});

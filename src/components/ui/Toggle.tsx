@@ -36,7 +36,7 @@ export function Toggle({
       >
         <span
           className={clsx(
-            'absolute top-1 h-6 w-6 rounded-full transition-transform duration-200',
+            'absolute left-0 top-[3px] h-6 w-6 rounded-full transition-transform duration-200',
             checked ? 'translate-x-7 bg-brand' : 'translate-x-1 bg-muted',
           )}
         />

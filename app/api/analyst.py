@@ -79,13 +79,21 @@ def verify_audit(_: AnalystUser, session: SessionDep) -> dict:
     return {"valid": ok, "entries": entries, "first_bad_id": bad}
 
 
-_TARGETS = ["canteen@sbi", "metro@paytm", "98xx21@upi", "loanfast@ybl", "newcontact@ibl", "bookmart@ybl"]
+# Simulated background traffic: each target keeps a plausible score range.
+_TARGETS = {
+    "canteen@sbi": (0, 10),
+    "metro@paytm": (0, 15),
+    "bookmart@ybl": (0, 20),
+    "newcontact@ibl": (25, 60),
+    "loanfast@ybl": (60, 95),
+    "98xx21@upi": (85, 100),
+}
 
 
 def _simulated() -> dict:
-    target = random.choice(_TARGETS)
-    risky = target in ("98xx21@upi", "loanfast@ybl")
-    score = random.randint(72, 100) if risky else random.randint(0, 55)
+    target = random.choice(list(_TARGETS))
+    lo, hi = _TARGETS[target]
+    score = random.randint(lo, hi)
     decision = "BLOCK" if score >= 70 else "VERIFY" if score >= 40 else "ALLOW"
     return {
         "id": f"sim-{random.randint(10000, 99999)}",

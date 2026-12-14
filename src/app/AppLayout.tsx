@@ -23,6 +23,9 @@ const NAV = [
   { to: '/app/security', key: 'security', Icon: Shield },
 ] as const;
 
+// The floating Scam Scan button only appears where it cannot cover a primary action.
+const FAB_ROUTES = new Set(['/app', '/app/history', '/app/security']);
+
 function useOnline() {
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
   useEffect(() => {
@@ -71,6 +74,7 @@ export default function AppLayout() {
   }, [location.pathname]);
 
   const loading = navigation.state === 'loading';
+  const showFab = FAB_ROUTES.has(location.pathname.replace(/\/$/, '') || '/app');
 
   return (
     <PhoneFrame aside={<DemoConsole />}>
@@ -86,7 +90,7 @@ export default function AppLayout() {
               <Chip
                 tone={engine === 'offline' ? 'caution' : 'brand'}
                 icon={<Zap className="h-3 w-3" aria-hidden />}
-                className="hidden min-[380px]:inline-flex"
+                className="hidden max-w-[130px] overflow-hidden whitespace-nowrap min-[380px]:inline-flex"
               >
                 {engine === 'offline' ? t('app.guardLocal') : t('app.guardOn')}
               </Chip>
@@ -102,7 +106,10 @@ export default function AppLayout() {
           <main
             ref={scroller}
             id="main"
-            className="thin-scroll relative flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-4 pb-28 pt-2"
+            className={clsx(
+              'thin-scroll relative flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-4 pt-2',
+              showFab ? 'pb-44' : 'pb-24',
+            )}
           >
             <AnimatePresence mode="wait" initial={false}>
               <m.div
@@ -117,14 +124,16 @@ export default function AppLayout() {
             </AnimatePresence>
           </main>
 
-          <NavLink
-            to="/app/scanner"
-            aria-label={t('nav.scamScan')}
-            className="absolute bottom-[86px] right-4 z-30 flex h-14 items-center gap-2 rounded-full border border-danger/60 bg-panel/95 pl-4 pr-5 text-sm font-semibold text-fg shadow-[0_0_24px_rgb(255_46_136/0.45)] transition-transform active:scale-95"
-          >
-            <MessageSquareWarning className="h-5 w-5 text-danger" aria-hidden />
-            {t('nav.scamScan')}
-          </NavLink>
+          {showFab && (
+            <NavLink
+              to="/app/scanner"
+              aria-label={t('nav.scamScan')}
+              className="absolute bottom-[86px] right-4 z-30 flex h-14 items-center gap-2 rounded-full border border-danger/60 bg-panel/95 pl-4 pr-5 text-sm font-semibold text-fg shadow-[0_0_24px_rgb(255_46_136/0.45)] transition-transform active:scale-95"
+            >
+              <MessageSquareWarning className="h-5 w-5 text-danger" aria-hidden />
+              {t('nav.scamScan')}
+            </NavLink>
+          )}
 
           <nav
             aria-label={t('nav.main')}

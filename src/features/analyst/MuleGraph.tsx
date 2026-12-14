@@ -4,6 +4,8 @@ import {
   forceLink,
   forceManyBody,
   forceSimulation,
+  forceX,
+  forceY,
   type SimulationNodeDatum,
 } from 'd3-force';
 import { useReducedMotion } from 'framer-motion';
@@ -34,6 +36,21 @@ export function MuleGraph({ nodes, links }: { nodes: GNode[]; links: GLink[] }) 
   const layout = useMemo(() => {
     const simNodes: SimNode[] = nodes.map((n) => ({ ...n }));
     const simLinks = links.map((l) => ({ ...l }));
+
+    // Each ring (connected component) gets its own anchor so separate rings sit side by side
+    // instead of repelling each other into the corners.
+    const parent = new Map(nodes.map((n) => [n.id, n.id]));
+    const find = (id: string): string => {
+      const p = parent.get(id)!;
+      if (p === id) return id;
+      const root = find(p);
+      parent.set(id, root);
+      return root;
+    };
+    for (const l of links) parent.set(find(l.source), find(l.target));
+    const roots = [...new Set(nodes.map((n) => find(n.id)))];
+    const anchorX = new Map(roots.map((r, i) => [r, ((i + 0.5) / roots.length) * W]));
+
     const sim = forceSimulation(simNodes)
       .force(
         'link',
@@ -45,19 +62,31 @@ export function MuleGraph({ nodes, links }: { nodes: GNode[]; links: GLink[] }) 
           .distance((l) => (l.kind === 'victim' ? 70 : 95))
           .strength(0.9),
       )
-      .force('charge', forceManyBody().strength(-260))
+      .force('charge', forceManyBody().strength(-220).distanceMax(220))
       .force(
         'collide',
         forceCollide<SimNode>().radius((d) => RADIUS[d.kind] + 10),
       )
+      .force('x', forceX<SimNode>((d) => anchorX.get(find(d.id)) ?? W / 2).strength(0.14))
+      .force('y', forceY<SimNode>(H / 2).strength(0.14))
       .force('center', forceCenter(W / 2, H / 2))
       .stop();
     for (let i = 0; i < 300; i++) sim.tick();
+
+    // Fit the finished layout into the view box (uniform scale, never upscaled past 1.15).
+    const PAD = 36;
+    const xs = simNodes.map((n) => n.x ?? 0);
+    const ys = simNodes.map((n) => n.y ?? 0);
+    const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const k = Math.min(
+      1.15,
+      (W - PAD * 2) / Math.max(1, maxX - minX),
+      (H - PAD * 2 - 16) / Math.max(1, maxY - minY),
+    );
+    const ox = (W - (maxX - minX) * k) / 2;
+    const oy = (H - 16 - (maxY - minY) * k) / 2;
     const pos = new Map(
-      simNodes.map((n) => [
-        n.id,
-        { x: Math.max(24, Math.min(W - 24, n.x ?? 0)), y: Math.max(24, Math.min(H - 24, n.y ?? 0)) },
-      ]),
+      simNodes.map((n) => [n.id, { x: ox + ((n.x ?? 0) - minX) * k, y: oy + ((n.y ?? 0) - minY) * k }]),
     );
     return {
       nodes: simNodes.map((n) => ({ ...n, ...pos.get(n.id)! })),
