@@ -1,0 +1,14 @@
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+sqlmodel==0.0.22
+slowapi==0.1.9
+PyJWT==2.10.1
+python-dotenv==1.0.1
+scikit-learn==1.6.0
+joblib==1.4.2
+# scipy 1.18 DLLs are blocked by Windows Smart App Control on some machines; these builds load fine
+numpy==2.1.3
+scipy==1.14.1
+# tests
+pytest==8.3.4
+httpx==0.28.1
