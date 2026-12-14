@@ -1,19 +1,38 @@
-# Dependencies
+# Node
 node_modules
 .pnpm-store
-
-# Production build
 dist
 dist-ssr
 *.local
+coverage
+playwright-report
+test-results
+blob-report
+lighthouse-*.html
+
+# Python
+.venv
+venv
+__pycache__/
+*.py[cod]
+.pytest_cache
+*.db
+*.sqlite3
+app/ml/data/raw/
+
+# Env
+.env
+.env.*
+!.env.example
 
 # Logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+*.log
 
-# Editor directories
+# Editor
 .vscode/*
 !.vscode/extensions.json
 .idea

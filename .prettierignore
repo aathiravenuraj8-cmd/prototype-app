@@ -1,0 +1,11 @@
+dist
+node_modules
+.venv
+coverage
+playwright-report
+test-results
+design-reference
+screenshots
+package-lock.json
+app/ml/models
+*.md
